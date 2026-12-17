@@ -115,6 +115,8 @@ jobs:
           TAG: ${{ steps.resolve.outputs.tag }}
         run: |
           set -euo pipefail
+          git config user.name "outlands-release-bot"
+          git config user.email "release@outlands.top"
           git tag -a "$TAG" -m "MDK for Outlands $VERSION"
           # The workflow token does not trigger workflows on a pushed tag, which is why MDK is dispatched explicitly
           # in the next step instead of relying on 'push: tags'.
