@@ -47,6 +47,18 @@ configurations {
     runtimeOnly.extendsFrom(modRuntimeOnly)
 }
 
+// Unimined materializes the patched Minecraft + loader jar as a synthetic `net.minecraft` component in its local
+// Maven repository. Remote mirrors do not carry that component, so never query them for it: a mirror outage must not
+// turn an already generated local artifact into a failed download. This is registered before Unimined adds repositories
+// so the content filter is in place before any of them are used.
+repositories.all { repository ->
+    if (repository.name != 'uniminedMaven') {
+        repository.content {
+            excludeGroup('net.minecraft')
+        }
+    }
+}
+
 def remapTaskName = enable_shadow.toBoolean() ? "remapShadowJar" : "remapJar"
 
 //noinspection GroovyAssignabilityCheck
@@ -76,7 +88,7 @@ unimined.minecraft {
                 at(*accessTransformerLocations)
             }
         }
-        loader "2026.12.09"
+        loader "0.13.2"
         runs.all {
             args += ['--username', minecraft_username]
             def extraArgs = extra_jvm_args

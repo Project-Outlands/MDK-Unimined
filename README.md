@@ -40,9 +40,10 @@ instead of shipping a broken kit.
 ./tool/package-flavor.sh java-mixin --build      # -> build/zips/mdk-java-mixin.zip
 ```
 
-Releases are cut by pushing a `mdk/<version>` tag; CI assembles every flavor, builds it, and attaches the zips. The
-tag names the loader release the kit was cut for, so there is one kit release per loader release and no kit version of
-its own.
+Releases are cut by pushing an `mdk/<version>` tag; CI assembles every flavor, builds it, and attaches the zips.
+`<version>` is the loader's plain SemVer version (for example `0.13.2` or `0.14.0-rc.1`), so there is one kit release per
+loader release and no independent kit version. A loader prerelease produces a prerelease GitHub Release and does not
+become the latest release.
 
 A loader release does not need to be followed by hand: Outlands' `Release.yml` dispatches `outlands-release` at this
 repository once its release is verified, and `.github/workflows/loader-bump.yml` bumps the pin in
@@ -52,7 +53,19 @@ hand; both paths do nothing once `mdk/<version>` exists.
 
 ## Version policy
 
-A kit is not versioned with the loader. `mdk.properties` inside each zip records `mdk.version`, `mdk.flavor`,
-`loader.version` and `source.commit`, which is what a bug report needs. The loader version a kit pins is the newest
-stable one at packaging time; `.github/workflows/compat.yml` builds every flavor against the newest published loader
-every night, so a stale pin shows up as a red build instead of in a user's workspace.
+A kit does not have an independent version. The `mdk/<version>` tag and the `loader.version` in `mdk.properties` name the
+plain Outlands SemVer version the kit pins. `mdk.version`, `mdk.flavor` and `source.commit` identify the exact kit build.
+The loader version a kit pins is the newest stable one at packaging time; `.github/workflows/compat.yml` builds every
+flavor against the newest published loader every night, so a stale pin shows up as a red build instead of in a user's
+workspace.
+
+## Distribution
+
+MDK zips are published only as GitHub Release assets. They are not uploaded to the Outlands Maven repository or the
+Cloudflare R2 `outlands-manifest` bucket. Forge's Maven `mdk` classifier is a useful precedent, but this kit has no
+Maven consumer and already has versioned GitHub Release assets; adding Maven credentials and a second publication path
+would duplicate the release without adding a build-time use case.
+
+R2 remains the loader's metadata and channel-pointer store. The [release metadata contract](https://otl.arcseekers.com/wiki/reference/release-metadata/)
+keeps binary URLs on Maven and release attachments on GitHub, so MDK zips do not belong in that bucket. The
+`gradle/scripts/publishing.gradle` shipped inside a kit publishes the **mod built from the kit**, not the MDK itself.

@@ -73,7 +73,8 @@ If you want to `find usage` from vanilla like RFG, just change the scope in Inte
 
 ### Publishing
 `gradle/scripts/publishing.gradle` publishes the jar to the maven you configure in `gradle.properties`
-(`publish_to_maven`, `maven_name`, `maven_url`, credentials from `~/.gradle/gradle.properties` or the environment):
+(`publish_to_maven`, `maven_name`, `maven_url`, credentials from `~/.gradle/gradle.properties` or the environment). This
+publishes the mod built from the kit, not the MDK zip itself:
 
 ```bash
 ./gradlew publish

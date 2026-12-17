@@ -9,7 +9,7 @@ on:
       # Set by .github/workflows/loader-bump.yml, or by hand to re-release a kit. The tag names the loader release the
       # kit is cut for, so a kit release only exists together with one: there is no kit version of its own.
       version:
-        description: 'Outlands version to release a kit for (tag mdk/<version>); empty only builds'
+        description: 'Outlands SemVer version to release a kit for (tag mdk/<version>); empty only builds'
         default: ''
       flavors:
         description: 'Flavors to build (space separated)'
@@ -88,6 +88,7 @@ jobs:
           name: ${{ env.RELEASE_TAG }}
           # Only read when the tag does not exist yet: loader-bump.yml already pushed it before dispatching.
           commit: ${{ github.sha }}
-          makeLatest: true
+          makeLatest: ${{ !contains(env.RELEASE_TAG, '-') }}
+          prerelease: ${{ contains(env.RELEASE_TAG, '-') }}
           allowUpdates: true
           token: ${{ secrets.GITHUB_TOKEN }}
