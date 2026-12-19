@@ -88,7 +88,7 @@ unimined.minecraft {
                 at(*accessTransformerLocations)
             }
         }
-        loader "0.13.2"
+        loader "0.14.0"
         runs.all {
             args += ['--username', minecraft_username]
             def extraArgs = extra_jvm_args
